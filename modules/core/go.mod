@@ -3,7 +3,7 @@ module github.com/thomaspoignant/go-feature-flag/modules/core
 go 1.25.14
 
 require (
-	github.com/diegoholiveira/jsonlogic/v3 v3.11.0
+	github.com/diegoholiveira/jsonlogic/v3 v3.11.3
 	github.com/google/go-cmp v0.7.0
 	github.com/nikunjy/rules v1.5.0
 	github.com/stretchr/testify v1.12.1
@@ -21,4 +21,4 @@ require (
 	golang.org/x/exp v0.0.0-20260813180055-c1d0aacb2297 // indirect
 )
 
-replace github.com/diegoholiveira/jsonlogic/v3 => github.com/KargoGlobal/jsonlogic/v3 v3.11.0-kargo.1
+replace github.com/diegoholiveira/jsonlogic/v3 => github.com/KargoGlobal/jsonlogic/v3 v3.11.3-kargo.1
