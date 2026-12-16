@@ -214,23 +214,29 @@ func (f *InternalFlag) applyScheduledRolloutSteps(evaluationDate time.Time) (*In
 		return f, nil
 	}
 
-	// We are doing a deep copy the flag to avoid modifying the original flag.
-	// The deep copy is done to fix this issue https://github.com/thomaspoignant/go-feature-flag/issues/2256
-	data, err := json.Marshal(f)
-	if err != nil {
-		return &InternalFlag{}, err
-	}
-	var flagCopy *InternalFlag
-	if err := json.Unmarshal(data, &flagCopy); err != nil {
-		return &InternalFlag{}, err
-	}
-
 	// We only keep the steps that are already active (date in the past or now).
 	dueSteps := make([]ScheduledStep, 0, len(*f.Scheduled))
 	for _, step := range *f.Scheduled {
 		if step.Date != nil &&
 			(step.Date.Before(evaluationDate) || step.Date.Equal(evaluationDate)) {
 			dueSteps = append(dueSteps, step)
+		}
+	}
+
+	// We are working on a deep copy of the flag, and of the steps we merge, to avoid modifying the original flag.
+	// The deep copy is done to fix this issue https://github.com/thomaspoignant/go-feature-flag/issues/2256
+	// It is taken without a JSON round trip, which cost more than evaluating the flag did; a flag the typed copy
+	// cannot reproduce faithfully (see flagCloner) still goes through the round trip.
+	var flagCopy *InternalFlag
+	if typedFlag, typedSteps, ok := cloneForSchedule(f, dueSteps); ok {
+		flagCopy, dueSteps = &typedFlag, typedSteps
+	} else {
+		data, err := json.Marshal(f)
+		if err != nil {
+			return &InternalFlag{}, err
+		}
+		if err := json.Unmarshal(data, &flagCopy); err != nil {
+			return &InternalFlag{}, err
 		}
 	}
 
