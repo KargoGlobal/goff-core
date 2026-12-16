@@ -199,7 +199,6 @@ func TestCloneForScheduleRefusesWhatARoundTripChanges(t *testing.T) {
 		"unknown variation value type": {Variations: &map[string]*any{"c": ap(make(chan int))}},
 		"struct variation value":       {Variations: &map[string]*any{"s": ap(struct{ A int }{1})}},
 		"NaN float variation":          {Variations: &map[string]*any{"f": ap(math.NaN())}},
-		"too deeply nested metadata":   {Metadata: &map[string]any{"n": deepNest(maxJSONDataDepth + 5)}},
 	}
 	for name, f := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -369,4 +368,16 @@ func FuzzCloneForScheduleMatchesRoundTrip(f *testing.F) {
 		utcTimes(&gotNoSched)
 		assert.Equal(t, wantNoSched, gotNoSched)
 	})
+}
+
+// kargo.2's asJSONData has no depth limit (kargo.4 added one), so a deeply nested metadata value is copied, not
+// refused. The copy must still equal what the round trip makes of it.
+func TestCloneForScheduleDeepMetadataMatchesRoundTrip(t *testing.T) {
+	t.Parallel()
+	f := &InternalFlag{Metadata: &map[string]any{"n": deepNest(150)}}
+	want, err := roundTrip(t, f)
+	require.NoError(t, err)
+	got, _, ok := cloneForSchedule(f, nil)
+	require.True(t, ok)
+	assert.Equal(t, want.Metadata, got.Metadata)
 }

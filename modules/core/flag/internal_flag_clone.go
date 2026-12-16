@@ -71,7 +71,7 @@ func (c *flagCloner) timePtr(p *time.Time) *time.Time {
 
 // value normalizes one variation or metadata value as a JSON round trip would.
 func (c *flagCloner) value(v any) any {
-	d, ok := asJSONData(v, 0)
+	d, ok := asJSONData(v)
 	if !ok {
 		c.bad = true
 	}
